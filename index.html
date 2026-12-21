@@ -168,6 +168,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
 .btns{display:flex;flex-direction:column;gap:8px}
 .btns .sub2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .ghost{border:1px solid rgba(243,207,216,.35);background:transparent;color:var(--nightfg);border-radius:999px;padding:12px;font-size:14px;text-align:center;text-decoration:none}
+.title-in a.ghost{display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 
@@ -194,6 +195,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:2px solid var(-
         <li>心が0、またはしつこさが100で終了。エンディングは全8種</li>
       </ul>
       <button class="start" id="startBtn" type="button">トークを開く</button>
+      <a class="ghost" id="eventLink" href="#" hidden></a>
       <div>
         <p class="lbl" id="collLbl">回収したエンディング 0 / 8</p>
         <div class="coll" id="collTitle"></div>
@@ -660,8 +662,8 @@ async function advance(kind){
   if(kind === 'sleep'){
     apply({ m: Math.round(3 - hrs * 0.4) });
     if(!ev) addSys('眠った。朝になった。');
-    else if(ev[0] === 'read') addSys('夜中に目が覚めた。既読がついていた。');
-    else if(ev[0] === 'reply') addSys('通知の音で目が覚めた。');
+    else if(ev[0] === 'read') addSys(hourNow() < 6 ? '夜中に目が覚めた。既読がついていた。' : '起きたら、既読がついていた。');
+    else if(ev[0] === 'reply') addSys(hourNow() < 6 ? '通知の音で目が覚めた。' : '目が覚めた。通知が来ていた。');
   } else {
     apply({ m: -Math.max(1, Math.round(hrs * (night ? 1.5 : 1.0))) });
   }
@@ -848,6 +850,19 @@ $('#againBtn').addEventListener('click', start);
 $('#titleBtn').addEventListener('click', toTitle);
 $('#backBtn').addEventListener('click', toTitle);
 renderColl($('#collTitle'), $('#collLbl'));
+})();
+</script>
+
+<script>
+// 期間限定版への入口（日付で自動的に切り替わる）
+(() => {
+  const EVENTS = [
+    { from:'2026-12-26T00:00:00+09:00', until:'2027-01-08T00:00:00+09:00', href:'newyear/', text:'🎍 期間限定「年末年始編」配信中（1/7まで）' },
+  ];
+  const now = Date.now();
+  const e = EVENTS.find(x => now >= Date.parse(x.from) && now < Date.parse(x.until));
+  const a = document.getElementById('eventLink');
+  if(e && a){ a.href = e.href; a.textContent = e.text; a.hidden = false; }
 })();
 </script>
 
